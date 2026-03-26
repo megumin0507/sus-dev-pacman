@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pac-Man</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-container">
+    <!-- Header: score, title, high score -->
+    <header id="hdr">
+      <div class="hdr-section">
+        <span class="hdr-label">SCORE</span>
+        <span id="score-value">0</span>
+      </div>
+      <div class="hdr-section hdr-center">
+        <span class="hdr-title">PAC-MAN</span>
+      </div>
+      <div class="hdr-section hdr-right">
+        <span class="hdr-label">HIGH SCORE</span>
+        <span id="high-score-value">0</span>
+      </div>
+    </header>
+
+    <!-- Board area with absolute overlay -->
+    <div id="board-wrapper">
+      <div id="board"></div>
+
+      <!-- Start / Win / Game Over overlay -->
+      <div id="overlay">
+        <div id="overlay-title">PAC-MAN</div>
+        <div id="overlay-msg"></div>
+        <button id="start-btn">START</button>
+      </div>
+    </div>
+
+    <!-- Lives + hint row -->
+    <div id="bottom-bar">
+      <div id="lives-display"></div>
+      <p id="hint">Arrow keys to move</p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

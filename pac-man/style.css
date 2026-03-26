@@ -1,0 +1,317 @@
+/* ─── CSS Variables ─── */
+:root {
+  --cell: 20px;
+  --cols: 28;
+  --rows: 31;
+  --board-w: calc(var(--cols) * var(--cell)); /* 560px */
+  --board-h: calc(var(--rows) * var(--cell)); /* 620px */
+}
+
+/* ─── Reset / Base ─── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #000;
+  color: #fff;
+  font-family: monospace;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  padding: 20px 0;
+}
+
+/* ─── Game Container ─── */
+#game-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ─── Header ─── */
+#hdr {
+  width: var(--board-w);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 4px 2px;
+  color: #FFFF00;
+  font-family: monospace;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 1px;
+}
+.hdr-section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 80px;
+}
+.hdr-center { align-items: center; flex: 1; }
+.hdr-right  { align-items: flex-end; }
+.hdr-label  { font-size: 0.65rem; color: #aaa; }
+.hdr-title  { font-size: 1.1rem; color: #FFFF00; letter-spacing: 3px; }
+#score-value, #high-score-value { font-size: 0.9rem; color: #fff; }
+
+/* ─── Board Wrapper ─── */
+#board-wrapper {
+  position: relative;
+  width: var(--board-w);
+  height: var(--board-h);
+  overflow: hidden;
+}
+
+/* ─── CSS Grid Board ─── */
+#board {
+  display: grid;
+  grid-template-columns: repeat(28, var(--cell));
+  grid-template-rows:    repeat(31, var(--cell));
+  width:  var(--board-w);
+  height: var(--board-h);
+}
+
+/* ─── Cells ─── */
+.cell {
+  width:  var(--cell);
+  height: var(--cell);
+  position: relative;
+}
+.wall  { background: #1a1aff; }
+.empty { background: #000; }
+.door  { background: #000; border-top: 2px solid #FFB8FF; }
+
+/* Pellet — small white dot centered via ::after */
+.pellet { background: #000; }
+.pellet::after {
+  content: '';
+  position: absolute;
+  width: 4px; height: 4px;
+  background: #fff;
+  border-radius: 50%;
+  top:  50%; left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* Power pellet — larger pulsing circle */
+.power-pellet { background: #000; }
+.power-pellet::after {
+  content: '';
+  position: absolute;
+  width: 10px; height: 10px;
+  background: #fff;
+  border-radius: 50%;
+  top:  50%; left: 50%;
+  transform: translate(-50%, -50%);
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.3; }
+}
+
+/* ─── Pac-Man ─── */
+#pacman {
+  position: absolute;
+  width:  18px;
+  height: 18px;
+  background: #FFFF00;
+  border-radius: 50%;
+  z-index: 10;
+  transition: left 0.05s linear, top 0.05s linear;
+}
+
+/* Mouth open: polygon cuts out a wedge */
+#pacman.mouth-open {
+  clip-path: polygon(50% 50%, 100% 20%, 100% 0%, 0% 0%, 0% 100%, 100% 100%, 100% 80%);
+}
+/* Mouth closed: full circle */
+#pacman.mouth-closed {
+  clip-path: circle(50%);
+}
+
+/* Direction rotations */
+#pacman.dir-right { transform: rotate(0deg);   }
+#pacman.dir-left  { transform: rotate(180deg); }
+#pacman.dir-up    { transform: rotate(270deg); }
+#pacman.dir-down  { transform: rotate(90deg);  }
+
+/* Death flash animation */
+#pacman.dying {
+  animation: pacman-die 0.2s steps(1) 6 alternate;
+}
+@keyframes pacman-die {
+  0%   { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ─── Ghosts ─── */
+.ghost {
+  position: absolute;
+  width:  18px;
+  height: 18px;
+  z-index: 10;
+  border-radius: 9px 9px 0 0;
+  clip-path: polygon(0% 100%, 0% 30%, 15% 0%, 85% 0%, 100% 30%, 100% 100%, 83% 85%, 66% 100%, 50% 85%, 33% 100%, 17% 85%);
+  transition: left 0.05s linear, top 0.05s linear;
+}
+
+/* Ghost eyes via ::before (both eyes as one element using box-shadow) */
+.ghost::before {
+  content: '';
+  position: absolute;
+  top: 4px; left: 3px;
+  width: 5px; height: 5px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 7px 0 0 #fff;
+}
+/* Pupils */
+.ghost::after {
+  content: '';
+  position: absolute;
+  top: 6px; left: 5px;
+  width: 3px; height: 3px;
+  background: #00f;
+  border-radius: 50%;
+  box-shadow: 7px 0 0 #00f;
+}
+
+/* Individual ghost colours */
+#ghost-blinky { background: #FF0000; }
+#ghost-pinky  { background: #FFB8FF; }
+#ghost-inky   { background: #00FFFF; }
+#ghost-clyde  { background: #FFB852; }
+
+/* Frightened ghost — blue, wavy eyes */
+.ghost.frightened {
+  background: #0000FF !important;
+}
+.ghost.frightened::before {
+  background: #fff;
+  box-shadow: 7px 0 0 #fff;
+  top: 7px; left: 4px;
+  width: 3px; height: 3px;
+  border-radius: 0; /* square "X" look */
+}
+.ghost.frightened::after {
+  content: '~';
+  background: transparent;
+  box-shadow: none;
+  color: #fff;
+  font-size: 8px;
+  top: 10px; left: 2px;
+  width: auto; height: auto;
+  border-radius: 0;
+}
+
+/* Frightened flash (last 2 s) */
+.ghost.frightened-flash {
+  animation: flash 0.25s infinite;
+}
+@keyframes flash {
+  0%, 100% { background: #0000FF; }
+  50%       { background: #ffffff; }
+}
+
+/* Eaten ghost — only eyes visible */
+.ghost.eaten {
+  background: transparent !important;
+  clip-path: none;
+  animation: none;
+}
+.ghost.eaten::before {
+  background: #fff;
+  box-shadow: 8px 0 0 #fff;
+  top: 4px; left: 2px;
+  width: 5px; height: 6px;
+  border-radius: 50%;
+}
+.ghost.eaten::after {
+  background: #00f;
+  box-shadow: 8px 0 0 #00f;
+  top: 6px; left: 4px;
+  width: 3px; height: 4px;
+  border-radius: 50%;
+}
+
+/* ─── Overlay ─── */
+#overlay {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.78);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  z-index: 20;
+}
+#overlay.hidden { display: none; }
+
+#overlay-title {
+  font-size: 2rem;
+  color: #FFFF00;
+  font-family: monospace;
+  text-transform: uppercase;
+  letter-spacing: 4px;
+  text-shadow: 0 0 10px #FFFF00, 0 0 20px #ff8800;
+}
+#overlay-msg {
+  font-size: 0.9rem;
+  color: #fff;
+  font-family: monospace;
+  text-align: center;
+  line-height: 1.6;
+}
+
+#start-btn {
+  background: #000;
+  color: #FFFF00;
+  border: 2px solid #FFFF00;
+  padding: 10px 28px;
+  font-family: monospace;
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: background 0.15s, color 0.15s;
+}
+#start-btn:hover {
+  background: #FFFF00;
+  color: #000;
+}
+
+/* ─── Bottom Bar ─── */
+#bottom-bar {
+  width: var(--board-w);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 2px;
+}
+
+/* Lives display — small pac-man icons */
+#lives-display {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.life-icon {
+  width:  14px;
+  height: 14px;
+  background: #FFFF00;
+  border-radius: 50%;
+  clip-path: polygon(50% 50%, 100% 15%, 100% 0%, 0% 0%, 0% 100%, 100% 100%, 100% 85%);
+  display: inline-block;
+}
+
+#hint {
+  font-size: 0.65rem;
+  color: #555;
+  font-family: monospace;
+}
